@@ -1,4 +1,4 @@
-// Builds dist/ioniq5-card.js from src/ioniq5-card.js by inlining the
+// Builds dist/hmg-card.js from src/hmg-card.js by inlining the
 // Material Design Icons paths the card uses (so it has no runtime dependencies).
 //
 //   npm install
@@ -23,12 +23,12 @@ for (const name of ICONS) {
   icons[key] = mdi[name];
 }
 
-const src = await readFile(new URL('../src/ioniq5-card.js', import.meta.url), 'utf8');
-if (!src.includes('__ICONS__')) throw new Error('src/ioniq5-card.js is missing the __ICONS__ placeholder');
+const src = await readFile(new URL('../src/hmg-card.js', import.meta.url), 'utf8');
+if (!src.includes('__ICONS__')) throw new Error('src/hmg-card.js is missing the __ICONS__ placeholder');
 
-const banner = '/* Ioniq 5 Card — built file, edit src/ioniq5-card.js instead. Icons: Material Design Icons (Apache-2.0). */\n';
+const banner = '/* HMG Card — built file, edit src/hmg-card.js instead. Icons: Material Design Icons (Apache-2.0). */\n';
 const out = banner + src.replace('__ICONS__', JSON.stringify(icons));
 
 await mkdir(new URL('../dist/', import.meta.url), { recursive: true });
-await writeFile(new URL('../dist/ioniq5-card.js', import.meta.url), out);
-console.log(`dist/ioniq5-card.js written (${(out.length / 1024).toFixed(1)} KB, ${ICONS.length} icons)`);
+await writeFile(new URL('../dist/hmg-card.js', import.meta.url), out);
+console.log(`dist/hmg-card.js written (${(out.length / 1024).toFixed(1)} KB, ${ICONS.length} icons)`);

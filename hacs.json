@@ -1,6 +1,6 @@
 {
-  "name": "Ioniq 5 Card",
-  "filename": "ioniq5-card.js",
+  "name": "HMG Card",
+  "filename": "hmg-card.js",
   "content_in_root": false,
   "render_readme": true,
   "homeassistant": "2024.8.0"

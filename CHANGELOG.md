@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.2.0
+- **Renamed from Ioniq 5 Card to HMG Card**, since the card works with any Hyundai Motor Group EV
+  the `kia_uvo` integration supports. The new type is `custom:hmg-card` and the file is
+  `hmg-card.js`. `custom:ioniq5-card` and `ioniq5-card.js` still work, so existing dashboards
+  don't break. **Check that repository for support for your vehicle.**
+- The charge estimate now shows the date as well as the time when charging will finish a day or
+  more from now, e.g. "To 80% by Sat, Dec 19, 9:40 PM". In practice that mostly happens on
+  Level 1 (120 V household outlet) charging; Level 2 and DC fast charging still show only the time.
+- Install instructions now use the Home Assistant **Marketplace**, which replaces HACS, with a
+  one-click "add repository" button.
+
 ## 1.1.0
 - Optional custom car image with `car_position: left` layout.
 - Headlights and taillights in dark mode, with a headlamp beam across the range and text shadows.

@@ -1,12 +1,22 @@
 ## Disclaimer
-This was a quick project built by Claude, and by downloading you agree to use at your own risk and that you are solely responsible for any consequences that result from the adoption of code that has not been manually reviewed.
+This was a quick project built by Claude (albeit briefly reviewed by me), and by downloading you agree to use at your own risk and that you are solely responsible for any consequences that result from the adoption of this code.
 
-# Ioniq 5 Card
+# HMG Card
 
-A compact, mobile-friendly Home Assistant dashboard card for EVs that use the
+A compact, mobile-friendly Home Assistant dashboard card for Hyundai Motor Group EVs that use the
 [Hyundai / Kia Connect](https://github.com/Hyundai-Kia-Connect/kia_uvo) (`kia_uvo`) integration.
+It was built on an Ioniq 5 and was called **Ioniq 5 Card** until version 1.2.0; it works with any
+car that integration supports.
 Its look is inspired by [Bubble Card](https://github.com/Clooos/Bubble-Card): pill shapes, soft
 surfaces and theme-aware colours, with a warm accent.
+
+> [!IMPORTANT]
+> **The card can only show what your own connected-car subscription already gives you.** It
+> displays the data and controls that Hyundai or Kia makes available to *your* car under *your*
+> Bluelink / Kia Connect plan, as passed on by the `kia_uvo` integration. It can't unlock extra
+> information or features. If something isn't in the automaker's app for your car, region and
+> plan, it won't appear in this card either, and the card hides what's missing rather than
+> showing it as empty.
 
 ![Charging, light and dark](docs/preview-charging.webp)
 ![Low battery with alerts, light and dark](docs/preview-alerts.webp)
@@ -18,7 +28,7 @@ surfaces and theme-aware colours, with a warm accent.
 - **Range, status and car image** at the top: charging power, Ready, Climate on, Plugged in or
   Parked · location.
 - **Battery bar in Bubble Card's slider style**, with a charge-limit marker and an
-  "80% by 9:40 PM" estimate. It turns coral at 20% or below.
+  "80% by 9:40 PM" estimate (with the date added when it's a day or more away). It turns coral at 20% or below.
 - **Charging animations:** a light sweeps across the battery bar, the car glows from underneath, the
   charge port pulses and the numbers count up. All motion turns off when "reduce motion" is set
   on the device.
@@ -32,7 +42,7 @@ surfaces and theme-aware colours, with a warm accent.
 - **No runtime dependencies:** one JavaScript file with the icons built in.
 
 > Not affiliated with or endorsed by Hyundai, Kia or the Bubble Card project.
-> "Hyundai" and "IONIQ" are trademarks of their respective owners.
+> All terms are trademarks of their respective owners.
 
 ## Requirements
 
@@ -42,19 +52,35 @@ troubleshooting tip.
 
 ## Installation
 
-### HACS (custom repository)
+### Marketplace (custom repository)
 
-1. In HACS (now called Marketplace), open ⋮ → **Custom repositories**.
-2. Add this repository's URL with the type **Dashboard**.
-3. Find **Ioniq 5 Card**, download it, then reload the browser.
+[![Open your Home Assistant instance and add this repository to the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=j-inc&repository=hmg-card&category=plugin)
 
-HACS adds the dashboard resource for you.
+Select the button above to open this repository in your Home Assistant Marketplace, then skip
+to step 4. Or add it by hand (you must be an administrator):
+
+1. Go to **Settings → Marketplace** and select **Add from link** in the upper-right corner.
+2. Under **GitHub link**, enter `j-inc/hmg-card` and select **Add**. If asked, choose the type
+   **Dashboards** and select **Add** again.
+3. If the Marketplace asks you to connect GitHub, do so; adding a custom repository needs it.
+4. Open **HMG Card**, install it, then reload the browser.
+
+The Marketplace adds the dashboard resource for you. If your dashboard resources are in YAML,
+the install dialog shows the line to add yourself.
+
+> **Coming from HACS?** Your HACS install moves to the Marketplace by itself and keeps getting
+> updates. If you added the resource in YAML under `/hacsfiles/`, it still works, but change it to
+> `/local/community/hmg-card/hmg-card.js`.
+>
+> **Coming from Ioniq 5 Card?** `type: custom:ioniq5-card` and resources that load
+> `ioniq5-card.js` keep working, so you don't have to change anything yet. When convenient, switch
+> to `type: custom:hmg-card` and point the resource at `hmg-card.js`.
 
 ### Manual
 
-1. Copy `dist/ioniq5-card.js` to `/config/www/ioniq5-card.js`.
+1. Copy `dist/hmg-card.js` to `/config/www/hmg-card.js`.
 2. Go to **Settings → Dashboards → ⋮ → Resources → Add resource**, enter
-   `/local/ioniq5-card.js?v=1.1.0` and choose **JavaScript module**.
+   `/local/hmg-card.js?v=1.2.0` and choose **JavaScript module**.
 3. Hard-refresh the browser.
 
 ### Optional car image
@@ -66,13 +92,13 @@ whose lamp positions match the example config below.
 ## Quick start
 
 ```yaml
-type: custom:ioniq5-card
+type: custom:hmg-card
 ```
 
 With a custom image:
 
 ```yaml
-type: custom:ioniq5-card
+type: custom:hmg-card
 image: /local/ioniq5.webp
 car_position: left
 headlight_position: 95.3% 50.9% 5%
@@ -186,7 +212,7 @@ Positions are percentages of the image, measured from its top-left corner:
 
 ```bash
 npm install          # installs @mdi/js, used only at build time
-npm run build        # writes dist/ioniq5-card.js from src/ioniq5-card.js
+npm run build        # writes dist/hmg-card.js from src/hmg-card.js
 ```
 
 Open `dev/preview.html` in a browser to see the card with mock data in several states, in light

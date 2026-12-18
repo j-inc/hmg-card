@@ -1,14 +1,16 @@
 /*
- * Ioniq 5 Card — a compact, Bubble Card–style status card for the
+ * HMG Card — a compact, Bubble Card–style status card for the
  * Hyundai / Kia Connect (kia_uvo) Home Assistant integration.
  *
- *   type: custom:ioniq5-card
+ *   type: custom:hmg-card
+ *
+ * Formerly "Ioniq 5 Card"; type: custom:ioniq5-card still works as an alias.
  *
  * Every option is optional. Entities are discovered automatically from the
  * kia_uvo integration; anything your account does not expose is simply hidden.
  */
 
-const IONIQ5_CARD_VERSION = '1.1.0';
+const HMG_CARD_VERSION = '1.2.0';
 
 const ICONS = __ICONS__;
 
@@ -511,7 +513,7 @@ const icon = (name) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${I
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const BAD = new Set(['unavailable', 'unknown', 'none', '']);
 
-class Ioniq5Card extends HTMLElement {
+class HmgCard extends HTMLElement {
   constructor() {
     super();
     this.attachShadow({ mode: 'open' });
@@ -844,8 +846,10 @@ class Ioniq5Card extends HTMLElement {
     let sub = '';
     if (charging) {
       if (limit != null && left != null && left > 0) {
-        const eta = new Date(Date.now() + left * 60000)
-          .toLocaleTimeString(this._lang(), { hour: 'numeric', minute: '2-digit' });
+        const opts = { hour: 'numeric', minute: '2-digit' };
+        // A bare time is ambiguous once the finish is a day or more away, so add the date.
+        if (left >= 1440) Object.assign(opts, { weekday: 'short', month: 'short', day: 'numeric' });
+        const eta = new Date(Date.now() + left * 60000).toLocaleString(this._lang(), opts);
         sub = `To ${this._fmt(limit)}% by ${eta}`;
       } else if (limit != null) sub = `Charging to ${this._fmt(limit)}%`;
       else sub = 'Charging';
@@ -1010,19 +1014,21 @@ class Ioniq5Card extends HTMLElement {
   }
 }
 
-if (!customElements.get('ioniq5-card')) customElements.define('ioniq5-card', Ioniq5Card);
+if (!customElements.get('hmg-card')) customElements.define('hmg-card', HmgCard);
+// Old name, kept so dashboards set up before the rename keep working.
+if (!customElements.get('ioniq5-card')) customElements.define('ioniq5-card', class extends HmgCard {});
 
 window.customCards = window.customCards || [];
-if (!window.customCards.some((c) => c.type === 'ioniq5-card')) {
+if (!window.customCards.some((c) => c.type === 'hmg-card')) {
   window.customCards.push({
-    type: 'ioniq5-card',
-    name: 'Ioniq 5 Card',
+    type: 'hmg-card',
+    name: 'HMG Card',
     description: 'Compact Bubble-style EV status card for the Hyundai / Kia Connect integration.',
     preview: true,
     documentationURL: 'https://github.com/Hyundai-Kia-Connect/kia_uvo',
   });
 }
 
-console.info(`%c IONIQ5-CARD %c v${IONIQ5_CARD_VERSION} `,
+console.info(`%c HMG-CARD %c v${HMG_CARD_VERSION} `,
   'background:#e8964a;color:#fff;border-radius:4px 0 0 4px;padding:2px 4px',
   'background:#2b2a28;color:#fff;border-radius:0 4px 4px 0;padding:2px 4px');

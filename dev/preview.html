@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ioniq 5 Card — preview</title>
+<title>HMG Card — preview</title>
 <style>
   body { margin: 0; font-family: Roboto, -apple-system, "Segoe UI", system-ui, sans-serif; }
   .themes { display: flex; flex-wrap: wrap; }
@@ -28,7 +28,7 @@
   <section class="theme light"><div class="col" id="light"><h2>Light theme</h2></div></section>
   <section class="theme dark"><div class="col" id="dark"><h2>Dark theme</h2></div></section>
 </div>
-<script src="../dist/ioniq5-card.js"></script>
+<script src="../dist/hmg-card.js"></script>
 <script>window.CARD_CONFIG = { image: "../examples/ioniq5.webp", car_position: "left", headlight_position: "95.3% 50.9% 5%", taillight_position: "4.3% 41.4%", charge_port_position: "8.4% 43.1%" };</script>
 <script>
   const P = 'ioniq_5';
@@ -92,7 +92,7 @@
     const host = document.getElementById(col);
     for (const [label, v] of scenarios) {
       const l = document.createElement('div'); l.className = 'label'; l.textContent = label; host.appendChild(l);
-      const card = document.createElement('ioniq5-card');
+      const card = document.createElement('hmg-card');
       card.setConfig(window.CARD_CONFIG || {});
       host.appendChild(card);
       card.hass = mockHass(v, col === 'dark');
