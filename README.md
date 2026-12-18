@@ -83,7 +83,7 @@ the install dialog shows the line to add yourself.
 
 1. Copy `dist/hmg-card.js` to `/config/www/hmg-card.js`.
 2. Go to **Settings → Dashboards → ⋮ → Resources → Add resource**, enter
-   `/local/hmg-card.js?v=1.3.0` and choose **JavaScript module**.
+   `/local/hmg-card.js?v=1.3.1` and choose **JavaScript module**.
 3. Hard-refresh the browser.
 
 ### Upgrading from Ioniq 5 Card
@@ -100,7 +100,7 @@ that is wrong, the card shows as *Custom element doesn't exist*.
 |---|---|
 | Marketplace or HACS, and it added the resource for you | Install the update and reload the browser. If the card doesn't appear, go to **Settings → Dashboards → ⋮ → Resources**, delete any entry ending in `ioniq5-card/ioniq5-card.js`, and make sure one entry ends in `hmg-card/hmg-card.js`. |
 | Marketplace or HACS, with the resource in YAML | Change `/hacsfiles/ioniq5-card/ioniq5-card.js` to `/local/community/hmg-card/hmg-card.js`. |
-| Manual copy to `/config/www/` | Copy `dist/hmg-card.js` to `/config/www/hmg-card.js`. Change the resource from `/local/ioniq5-card.js?v=1.1.0` to `/local/hmg-card.js?v=1.3.0`, then delete `/config/www/ioniq5-card.js`. Don't copy only the new `ioniq5-card.js`: it just loads `hmg-card.js`, so on its own the card breaks. |
+| Manual copy to `/config/www/` | Copy `dist/hmg-card.js` to `/config/www/hmg-card.js`. Change the resource from `/local/ioniq5-card.js?v=1.1.0` to `/local/hmg-card.js?v=1.3.1`, then delete `/config/www/ioniq5-card.js`. Don't copy only the new `ioniq5-card.js`: it just loads `hmg-card.js`, so on its own the card breaks. |
 
 Then hard-refresh the browser. In the companion app, reset its frontend cache from the app's
 settings.

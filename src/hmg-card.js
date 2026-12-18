@@ -10,7 +10,7 @@
  * kia_uvo integration; anything your account does not expose is simply hidden.
  */
 
-const HMG_CARD_VERSION = '1.3.0';
+const HMG_CARD_VERSION = '1.3.1';
 
 const ICONS = __ICONS__;
 
