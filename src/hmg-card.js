@@ -10,7 +10,7 @@
  * kia_uvo integration; anything your account does not expose is simply hidden.
  */
 
-const HMG_CARD_VERSION = '1.2.0';
+const HMG_CARD_VERSION = '1.3.0';
 
 const ICONS = __ICONS__;
 
@@ -64,6 +64,24 @@ const OPENINGS = {
 };
 
 const DEFAULT_CHIPS = ['alerts', 'lock', 'climate', 'aux_battery', 'location', 'outside_temp', 'odometer', 'soh', 'updated'];
+const CHIP_LABELS = {
+  alerts: 'Alerts', lock: 'Lock', climate: 'Climate', aux_battery: '12V battery', location: 'Location',
+  outside_temp: 'Outside temperature', odometer: 'Odometer', soh: 'Battery health', updated: 'Last updated',
+};
+
+/* labels for the entity overrides in the visual editor */
+const ENTITY_LABELS = {
+  battery: 'Battery level', range: 'EV range', total_range: 'Total range', charging: 'Charging',
+  plugged: 'Plugged in', charge_time: 'Charge time remaining', charge_power: 'Charging power',
+  limit_ac: 'AC charge limit', limit_dc: 'DC charge limit', lock: 'Door lock', unlocked: 'Locked sensor',
+  climate_on: 'Climate on', set_temp: 'Climate set temperature', defrost: 'Defrost', engine: 'Ready (engine)',
+  aux_battery: '12V battery level', aux_fault: '12V battery fault', outside_temp: 'Outside temperature',
+  odometer: 'Odometer', soh: 'Battery health', tires: 'Tire pressure warning', smart_key: 'Key fob battery warning',
+  washer: 'Washer fluid warning', brake_fluid: 'Brake fluid warning', location: 'Location', geocode: 'Address',
+  updated: 'Last updated', door_fl: 'Front left door', door_fr: 'Front right door', door_rl: 'Rear left door',
+  door_rr: 'Rear right door', trunk: 'Liftgate', hood: 'Hood', sunroof: 'Sunroof', charge_port: 'Charge port door',
+  win_fl: 'Front left window', win_fr: 'Front right window', win_rl: 'Rear left window', win_rr: 'Rear right window',
+};
 
 /* An original, stylised crossover — swap in a photo of your own car with `image:` */
 const CAR_SVG = `
@@ -402,15 +420,20 @@ const STYLES = css`
     opacity: 0;
   }
   .state-charging .fill::after { animation: edge 1.6s ease-in-out infinite; }
+  /* charge limit bars: solid for AC, dashed for DC; they sit at the limit and never follow the fill */
   .limit {
     position: absolute; top: 12px; bottom: 12px; width: 2px; margin-left: -1px;
     border-radius: 1px;
     background: var(--ev-text);
     opacity: 0;
-    transition: left 1s ease, opacity .4s ease;
+    transition: opacity .4s ease;
   }
-  .has-limit .limit { opacity: .22; }
-  .state-charging.has-eta .limit { opacity: 0; }
+  .limit.dc {
+    border-radius: 0;
+    background: repeating-linear-gradient(to bottom, var(--ev-text) 0 3px, transparent 3px 6px);
+  }
+  .limit.show { opacity: .4; }
+  .state-charging .limit.show { animation: limit-flash 1.6s ease-in-out infinite; }
 
   .icon-wrap {
     position: relative; z-index: 1;
@@ -494,6 +517,7 @@ const STYLES = css`
   @keyframes ping { 0% { transform: scale(.6); opacity: .9; } 100% { transform: scale(2.2); opacity: 0; } }
   @keyframes breathe { 0%, 100% { opacity: .55; transform: scaleX(.94); } 50% { opacity: .95; transform: scaleX(1.02); } }
   @keyframes sweep { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+  @keyframes limit-flash { 0%, 100% { opacity: .4; } 50% { opacity: .1; } }
   @keyframes edge { 0%, 100% { opacity: .15; } 50% { opacity: .85; } }
   @keyframes halo {
     0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ev-accent) 55%, transparent); }
@@ -529,23 +553,69 @@ class HmgCard extends HTMLElement {
     const labels = {
       device: 'Vehicle',
       name: 'Name',
-      image: 'Car image (e.g. /local/ioniq5.png)',
-      accent_color: 'Accent color',
+      chips: 'Buttons',
+      show_ok: 'Show buttons that have nothing to report',
       aux_battery_warning: 'Warn when 12V battery is below',
-      chips: 'Chips (comma separated)',
-      lights: 'Headlight & taillight',
+      accent_color: 'Accent color',
+      lights: 'Headlights & taillights',
+      limit_bars: 'Charge limit bars',
+      image: 'Car image',
+      car_position: 'Car position',
+      headlight_position: 'Headlight position',
+      taillight_position: 'Taillight position',
+      charge_port_position: 'Charge port position',
+      prefix: 'Entity prefix',
+      debug: 'Show entity debug table',
+      ...ENTITY_LABELS,
     };
+    const helpers = {
+      device: 'Leave empty to use the first car found.',
+      chips: 'Leave all unticked to show every button. Drag to reorder. "Alerts" and "Climate" only appear when there is something to show.',
+      show_ok: 'Also show "All closed", "Tires OK" and an empty Health button.',
+      limit_bars: 'Solid bar for the AC charge limit, dashed bar for DC. They flash while charging.',
+      accent_color: 'Any CSS color, e.g. #e8964a or var(--blue-color).',
+      image: 'URL of a transparent side view, e.g. /local/ioniq5.webp. Leave empty for the built-in drawing.',
+      headlight_position: 'Only with your own image: "x% y% [width%]"; separate several lamps with commas.',
+      taillight_position: 'Only with your own image: "x% y% [width%]".',
+      charge_port_position: '"x% y%" on the image.',
+      prefix: 'Only if auto-detection fails, e.g. ioniq_5 for sensor.ioniq_5_ev_battery_level.',
+    };
+    const text = (name) => ({ name, selector: { text: {} } });
+    const bool = (name) => ({ name, selector: { boolean: {} } });
     return {
       schema: [
         { name: 'device', selector: { device: { integration: 'kia_uvo' } } },
-        { name: 'name', selector: { text: {} } },
-        { name: 'image', selector: { text: {} } },
-        { name: 'accent_color', selector: { text: {} } },
-        { name: 'lights', selector: { select: { mode: 'dropdown', options: [
-          { value: 'auto', label: 'On in dark mode' }, { value: 'on', label: 'Always on' }, { value: 'off', label: 'Off' }] } } },
+        text('name'),
+        { name: 'chips', selector: { select: { multiple: true, reorder: true, mode: 'list',
+          options: DEFAULT_CHIPS.map((value) => ({ value, label: CHIP_LABELS[value] })) } } },
+        bool('show_ok'),
         { name: 'aux_battery_warning', selector: { number: { min: 0, max: 100, mode: 'box', unit_of_measurement: '%' } } },
+        { type: 'expandable', name: '', title: 'Appearance', flatten: true, schema: [
+          text('accent_color'),
+          { name: 'lights', selector: { select: { mode: 'dropdown', options: [
+            { value: 'auto', label: 'On in dark mode' }, { value: 'on', label: 'Always on' }, { value: 'off', label: 'Off' }] } } },
+          { name: 'limit_bars', selector: { select: { mode: 'dropdown', options: [
+            { value: 'always', label: 'Always' }, { value: 'charging', label: 'Only when charging' },
+            { value: 'ac', label: 'Only AC' }, { value: 'dc', label: 'Only DC' }] } } },
+          text('image'),
+          { name: 'car_position', selector: { select: { mode: 'dropdown', options: [
+            { value: 'right', label: 'Right (text on the left)' }, { value: 'left', label: 'Left (text on the right)' }] } } },
+          text('headlight_position'),
+          text('taillight_position'),
+          text('charge_port_position'),
+        ] },
+        { type: 'expandable', name: 'entities', title: 'Entities', schema:
+          Object.entries(SLOTS).map(([name, [domain]]) => ({ name, selector: { entity: { domain } } })) },
+        { type: 'expandable', name: '', title: 'Advanced', flatten: true, schema: [text('prefix'), bool('debug')] },
       ],
       computeLabel: (s) => labels[s.name] || s.name,
+      computeHelper: (s) => helpers[s.name],
+      // The visual editor needs chips as a list; a comma-separated string falls back to YAML.
+      assertConfig: (config) => {
+        if (config.chips != null && !Array.isArray(config.chips)) {
+          throw new Error('chips is a comma-separated string; write it as a list to use the visual editor');
+        }
+      },
     };
   }
 
@@ -685,7 +755,8 @@ class HmgCard extends HTMLElement {
         </div>
         <div class="pill" data-act="battery">
           <div class="fill"><div class="shimmer"></div></div>
-          <div class="limit"></div>
+          <div class="limit ac"></div>
+          <div class="limit dc"></div>
           <div class="icon-wrap">
             <svg class="bat" viewBox="0 0 24 24">
               <rect class="cap" x="9" y="1.6" width="6" height="2.4" rx="1"/>
@@ -706,7 +777,7 @@ class HmgCard extends HTMLElement {
     const $ = (s) => this.shadowRoot.querySelector(s);
     this._el = {
       card: $('.card'), name: $('.name'), range: $('.range-val'), rangeUnit: $('.range-unit'),
-      status: $('.status-text'), fill: $('.fill'), limit: $('.limit'), level: $('.level'),
+      status: $('.status-text'), fill: $('.fill'), limitAc: $('.limit.ac'), limitDc: $('.limit.dc'), level: $('.level'),
       pct: $('.pct-val'), sub: $('.sub'), right: $('.pill-right'), eta: $('.eta'), etaLabel: $('.eta-label'),
       chips: $('.chips'), chipsScroll: $('.chips-scroll'), debug: $('.debug'),
     };
@@ -809,7 +880,6 @@ class HmgCard extends HTMLElement {
     const card = el.card;
     card.className = `card state-${state}` + (cfg.car_position === 'left' ? ' car-left' : '') + (plugged ? ' plugged' : '') + (this._isDark() ? ' dark' : '') +
       (soc != null && soc <= 20 ? ' low' : '') +
-      (limit != null ? ' has-limit' : '') +
       (soc == null && range == null ? ' unavailable' : '');
 
     el.name.textContent = cfg.name || this._deviceName || 'Ioniq 5';
@@ -837,7 +907,16 @@ class HmgCard extends HTMLElement {
     const pct = soc == null ? 0 : Math.max(0, Math.min(100, soc));
     const track = (p) => `calc(50px + (100% - 50px) * ${p / 100})`;
     requestAnimationFrame(() => { el.fill.style.width = track(pct); });
-    el.limit.style.left = track(limit ?? 100);
+    // limit_bars: always | charging | ac | dc
+    const bars = cfg.limit_bars || 'always';
+    const showBars = bars !== 'charging' || charging;
+    const placeBar = (node, value, wanted) => {
+      const on = wanted && showBars && value != null;
+      node.classList.toggle('show', on);
+      if (value != null) node.style.left = track(Math.max(0, Math.min(100, value)));
+    };
+    placeBar(el.limitAc, this._num('limit_ac'), bars !== 'dc');
+    placeBar(el.limitDc, this._num('limit_dc'), bars !== 'ac');
     const h = 15.4 * pct / 100;
     el.level.setAttribute('height', h.toFixed(2));
     el.level.setAttribute('y', (20.6 - h).toFixed(2));
@@ -898,7 +977,7 @@ class HmgCard extends HTMLElement {
   _chipModel({ plugged }) {
     const chips = [];
     const cfg = this._config;
-    const order = Array.isArray(cfg.chips) ? cfg.chips
+    const order = Array.isArray(cfg.chips) && cfg.chips.length ? cfg.chips
       : typeof cfg.chips === 'string' ? cfg.chips.split(',').map((s) => s.trim()) : DEFAULT_CHIPS;
 
     const add = (o) => chips.push(o);
@@ -1025,7 +1104,7 @@ if (!window.customCards.some((c) => c.type === 'hmg-card')) {
     name: 'HMG Card',
     description: 'Compact Bubble-style EV status card for the Hyundai / Kia Connect integration.',
     preview: true,
-    documentationURL: 'https://github.com/Hyundai-Kia-Connect/kia_uvo',
+    documentationURL: 'https://github.com/j-inc/hmg-card',
   });
 }
 

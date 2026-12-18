@@ -10,6 +10,11 @@ car that integration supports.
 Its look is inspired by [Bubble Card](https://github.com/Clooos/Bubble-Card): pill shapes, soft
 surfaces and theme-aware colours, with a warm accent.
 
+> [!WARNING]
+> **Set this card up as Ioniq 5 Card (version 1.0 or 1.1)?** Your settings carry over, but you
+> may need to change where Home Assistant loads the card from, or it can stop appearing. See
+> [Upgrading from Ioniq 5 Card](#upgrading-from-ioniq-5-card) before you update.
+
 > [!IMPORTANT]
 > **The card can only show what your own connected-car subscription already gives you.** It
 > displays the data and controls that Hyundai or Kia makes available to *your* car under *your*
@@ -72,16 +77,56 @@ the install dialog shows the line to add yourself.
 > updates. If you added the resource in YAML under `/hacsfiles/`, it still works, but change it to
 > `/local/community/hmg-card/hmg-card.js`.
 >
-> **Coming from Ioniq 5 Card?** `type: custom:ioniq5-card` and resources that load
-> `ioniq5-card.js` keep working, so you don't have to change anything yet. When convenient, switch
-> to `type: custom:hmg-card` and point the resource at `hmg-card.js`.
+> **Coming from Ioniq 5 Card?** See [Upgrading from Ioniq 5 Card](#upgrading-from-ioniq-5-card).
 
 ### Manual
 
 1. Copy `dist/hmg-card.js` to `/config/www/hmg-card.js`.
 2. Go to **Settings → Dashboards → ⋮ → Resources → Add resource**, enter
-   `/local/hmg-card.js?v=1.2.0` and choose **JavaScript module**.
+   `/local/hmg-card.js?v=1.3.0` and choose **JavaScript module**.
 3. Hard-refresh the browser.
+
+### Upgrading from Ioniq 5 Card
+
+These steps are for dashboards set up with **Ioniq 5 Card 1.0 or 1.1**. The card was renamed in
+1.2.0, which changed its file name and its GitHub repository. No option was renamed or removed,
+so your card settings keep working, and so does `type: custom:ioniq5-card`. What may need
+changing is the **resource**, the line that tells Home Assistant where to load the card from. If
+that is wrong, the card shows as *Custom element doesn't exist*.
+
+**1. Fix the resource for how you installed it**
+
+| You installed with | What to do |
+|---|---|
+| Marketplace or HACS, and it added the resource for you | Install the update and reload the browser. If the card doesn't appear, go to **Settings → Dashboards → ⋮ → Resources**, delete any entry ending in `ioniq5-card/ioniq5-card.js`, and make sure one entry ends in `hmg-card/hmg-card.js`. |
+| Marketplace or HACS, with the resource in YAML | Change `/hacsfiles/ioniq5-card/ioniq5-card.js` to `/local/community/hmg-card/hmg-card.js`. |
+| Manual copy to `/config/www/` | Copy `dist/hmg-card.js` to `/config/www/hmg-card.js`. Change the resource from `/local/ioniq5-card.js?v=1.1.0` to `/local/hmg-card.js?v=1.3.0`, then delete `/config/www/ioniq5-card.js`. Don't copy only the new `ioniq5-card.js`: it just loads `hmg-card.js`, so on its own the card breaks. |
+
+Then hard-refresh the browser. In the companion app, reset its frontend cache from the app's
+settings.
+
+**2. Optional: switch to the new name**
+
+When convenient, change `type: custom:ioniq5-card` to `type: custom:hmg-card` in your
+dashboards. Both work today. Only the new name appears in the card picker.
+
+**What looks or works differently**
+
+- **Charge limit:** one faint line used to mark the limit for the current charging type, and it
+  hid while charging. There are now two bars, solid for AC and dashed for DC, that stay in
+  place and flash while charging. To show only one, or to show them only while charging, set
+  `limit_bars` (see [Configuration](#configuration)).
+- **`chips` as a comma-separated string** (`chips: lock, odometer`) still works, but the card
+  then opens in the YAML editor. Write it as a list to use the visual editor:
+
+  ```yaml
+  chips:
+    - lock
+    - odometer
+  ```
+
+- **Custom CSS** (for example with card-mod): `.limit` now matches both bars, `.limit.ac` and
+  `.limit.dc`, and the card no longer gets a `has-limit` class.
 
 ### Optional car image
 
@@ -109,7 +154,7 @@ lights: auto
 
 ## Configuration
 
-Every option is optional.
+Every option is optional, and all of them can be set in the visual card editor as well as in YAML.
 
 | Option | Default | Description |
 |---|---|---|
@@ -122,6 +167,7 @@ Every option is optional.
 | `taillight_position` | built-in drawing only | `x% y% [width%]` |
 | `charge_port_position` | built-in drawing only | `x% y%`; glows when plugged in and pulses while charging |
 | `lights` | `auto` | `auto` (follows dark mode), `on` or `off` |
+| `limit_bars` | `always` | Charge limit bars on the battery bar (solid AC, dashed DC): `always`, `charging` (only while charging), `ac` or `dc` |
 | `accent_color` | `#e8964a` | Battery fill, charging glow, status dot, active buttons |
 | `chips` | all, in the order below | Which status buttons to show, and in what order |
 | `aux_battery_warning` | `60` | The 12V button turns red below this % |

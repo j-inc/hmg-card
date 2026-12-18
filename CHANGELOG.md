@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.3.0
+
+**Upgrading from Ioniq 5 Card 1.0 or 1.1?** Your settings carry over, but the card's file and
+repository were renamed in 1.2.0, so you may need to update the dashboard resource. See
+[Upgrading from Ioniq 5 Card](README.md#upgrading-from-ioniq-5-card) for the steps and for what
+looks different.
+
+- **Charge limit bars for AC and DC.** The battery bar now marks both charge limits: a solid bar
+  for AC and a dashed one for DC, at 40% opacity. They stay at the limits and flash while
+  charging. Choose which appear with `limit_bars`: `always` (default), `charging`, `ac` or `dc`.
+- Every option can now be set in the visual editor: buttons (tick and drag to reorder), car
+  position, lamp and charge port positions, entity overrides and debug, in collapsible
+  Appearance, Entities and Advanced sections. `chips` written as a comma-separated string still
+  works, but opens the YAML editor; write it as a list to edit it visually.
+- The card's "Documentation" link in the card picker now opens this repository.
+
 ## 1.2.0
 - **Renamed from Ioniq 5 Card to HMG Card**, since the card works with any Hyundai Motor Group EV
   the `kia_uvo` integration supports. The new type is `custom:hmg-card` and the file is

@@ -61,7 +61,7 @@ first.
 1. Copy `dist/hmg-card.js` to `/config/www/`. Create the `www` folder if needed, and restart
    Home Assistant the first time you create it.
 2. Go to **Settings → Dashboards → ⋮ → Resources → Add resource**, enter
-   `/local/hmg-card.js?v=1.2.0` and choose **JavaScript module**.
+   `/local/hmg-card.js?v=1.3.0` and choose **JavaScript module**.
 3. Hard-refresh the browser: Ctrl+Shift+R, or Cmd+Shift+R on a Mac.
 
 If your dashboards are in YAML mode, add the resource to `configuration.yaml` instead:
@@ -69,7 +69,7 @@ If your dashboards are in YAML mode, add the resource to `configuration.yaml` in
 ```yaml
 lovelace:
   resources:
-    - url: /local/hmg-card.js?v=1.2.0
+    - url: /local/hmg-card.js?v=1.3.0
       type: module
 ```
 
@@ -88,7 +88,7 @@ For a custom car image, copy it to `/config/www/` and see the image options in t
 
 Browsers and the Companion app cache dashboard resources aggressively. After replacing the file:
 
-1. **Change the version** in the resource URL, for example from `?v=1.2.0` to `?v=1.2.1`. Without
+1. **Change the version** in the resource URL, for example from `?v=1.3.0` to `?v=1.3.1`. Without
    this, devices keep using their saved copy.
 2. **Keep only one resource for this card.** Two resources that both load an `hmg-card` will
    conflict: the first one to load wins and the other is silently ignored.
