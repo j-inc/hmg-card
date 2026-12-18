@@ -414,17 +414,10 @@ const STYLES = css`
     mix-blend-mode: soft-light;
   }
   .state-charging .shimmer { opacity: 1; animation: sweep 2.4s linear infinite; }
-  .fill::after {
-    content: ''; position: absolute; top: 8px; bottom: 8px; right: 3px; width: 3px;
-    border-radius: 2px;
-    background: #fff;
-    opacity: 0;
-  }
-  .state-charging .fill::after { animation: edge 1.6s ease-in-out infinite; }
   /* charge limit bars: solid for AC, dashed for DC; they sit at the limit and never follow the fill */
   .limit {
-    position: absolute; top: 12px; bottom: 12px; width: 2px; margin-left: -1px;
-    border-radius: 1px;
+    position: absolute; top: 12px; bottom: 12px; width: 3px; margin-left: -1.5px;
+    border-radius: 2px;
     background: var(--ev-text);
     opacity: 0;
     transition: opacity .4s ease;
@@ -519,7 +512,6 @@ const STYLES = css`
   @keyframes breathe { 0%, 100% { opacity: .55; transform: scaleX(.94); } 50% { opacity: .95; transform: scaleX(1.02); } }
   @keyframes sweep { from { background-position: 120% 0; } to { background-position: -120% 0; } }
   @keyframes limit-flash { 0%, 100% { opacity: .4; } 50% { opacity: .1; } }
-  @keyframes edge { 0%, 100% { opacity: .15; } 50% { opacity: .85; } }
   @keyframes halo {
     0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ev-accent) 55%, transparent); }
     100% { box-shadow: 0 0 0 9px color-mix(in srgb, var(--ev-accent) 0%, transparent); }

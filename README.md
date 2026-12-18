@@ -113,9 +113,10 @@ dashboards. Both work today. Only the new name appears in the card picker.
 **What looks or works differently**
 
 - **Charge limit:** one faint line used to mark the limit for the current charging type, and it
-  hid while charging. There are now two bars, solid for AC and dashed for DC, that stay in
-  place and flash while charging. To show only one, or to show them only while charging, set
-  `limit_bars` (see [Configuration](#configuration)).
+  hid while charging, when a white line flashed at the end of the battery fill instead. There
+  are now two bars, solid for AC and dashed for DC, that stay in place and flash while charging.
+  To show only one, or to show them only while charging, set `limit_bars` (see
+  [Configuration](#configuration)).
 - **`chips` as a comma-separated string** (`chips: lock, odometer`) still works, but the card
   then opens in the YAML editor. Write it as a list to use the visual editor:
 
